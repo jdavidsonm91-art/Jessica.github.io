@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jessica Margaret — Game Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Space+Mono:wght@400;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hot-pink: #FF2D78;
+    --electric-yellow: #FFE600;
+    --cyan: #00F5FF;
+    --deep-navy: #0A0A1A;
+    --purple: #7B2FFF;
+    --orange: #FF6B00;
+    --green: #00FF88;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep-navy);
+    color: var(--white);
+    font-family: 'Nunito', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 20px; height: 20px;
+    border: 3px solid var(--electric-yellow);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease, border-color 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-dot {
+    width: 6px; height: 6px;
+    background: var(--hot-pink);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+
+  /* ====== HERO ====== */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--purple) 1px, transparent 1px),
+      linear-gradient(90deg, var(--purple) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.08;
+  }
+
+  .hero-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.25;
+    animation: blobPulse 6s ease-in-out infinite alternate;
+  }
+  .blob1 { width: 500px; height: 500px; background: var(--hot-pink); top: -100px; right: -100px; animation-delay: 0s; }
+  .blob2 { width: 400px; height: 400px; background: var(--cyan); bottom: -80px; left: -80px; animation-delay: 2s; }
+  .blob3 { width: 300px; height: 300px; background: var(--electric-yellow); top: 40%; right: 20%; animation-delay: 4s; }
+
+  @keyframes blobPulse {
+    from { transform: scale(1) rotate(0deg); }
+    to { transform: scale(1.15) rotate(15deg); }
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+  .hero-tag {
+    display: inline-block;
+    background: var(--electric-yellow);
+    color: var(--deep-navy);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    padding: 6px 16px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: slideInLeft 0.6s ease both;
+  }
+
+  .hero-name {
+    font-family: 'Bungee', cursive;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    line-height: 0.9;
+    margin-bottom: 16px;
+    animation: slideInLeft 0.6s ease 0.1s both;
+  }
+
+  .hero-name .line1 { color: var(--white); display: block; }
+  .hero-name .line2 {
+    color: transparent;
+    -webkit-text-stroke: 3px var(--hot-pink);
+    display: block;
+  }
+
+  .hero-title {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: var(--cyan);
+    margin-bottom: 32px;
+    animation: slideInLeft 0.6s ease 0.2s both;
+  }
+
+  .hero-title span { color: var(--electric-yellow); }
+
+  .hero-desc {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.7);
+    max-width: 560px;
+    line-height: 1.8;
+    margin-bottom: 48px;
+    animation: slideInLeft 0.6s ease 0.3s both;
+  }
+
+  .hero-ctas {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    animation: slideInLeft 0.6s ease 0.4s both;
+  }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border: none;
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { transform: translate(-3px, -3px); }
+
+  .btn-primary {
+    background: var(--hot-pink);
+    color: var(--white);
+    box-shadow: 6px 6px 0 var(--electric-yellow);
+  }
+  .btn-primary:hover { box-shadow: 10px 10px 0 var(--electric-yellow); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--cyan);
+    border: 2px solid var(--cyan);
+    box-shadow: 6px 6px 0 var(--purple);
+  }
+  .btn-secondary:hover { box-shadow: 10px 10px 0 var(--purple); }
+
+  /* Scrolling ticker */
+  .ticker {
+    background: var(--electric-yellow);
+    color: var(--deep-navy);
+    padding: 12px 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 3;
+  }
+  .ticker-inner {
+    display: flex;
+    gap: 0;
+    animation: ticker 20s linear infinite;
+    white-space: nowrap;
+  }
+  .ticker-item {
+    font-family: 'Bungee', cursive;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    padding: 0 40px;
+    flex-shrink: 0;
+  }
+  .ticker-sep { color: var(--hot-pink); }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ====== SECTIONS ====== */
+  section { padding: 100px 60px; position: relative; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--hot-pink);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--hot-pink);
+    max-width: 60px;
+  }
+
+  .section-title {
+    font-family: 'Bungee', cursive;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    line-height: 1;
+    margin-bottom: 60px;
+  }
+
+  /* ====== ABOUT ====== */
+  .about { background: #0D0D20; }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .about-text p {
+    color: rgba(255,255,255,0.75);
+    line-height: 1.9;
+    font-size: 1.05rem;
+    margin-bottom: 20px;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .stat-card {
+    background: var(--deep-navy);
+    border: 2px solid;
+    padding: 24px;
+    position: relative;
+    transition: transform 0.2s;
+  }
+  .stat-card:hover { transform: translate(-4px, -4px); }
+  .stat-card:nth-child(1) { border-color: var(--hot-pink); box-shadow: 6px 6px 0 var(--hot-pink); }
+  .stat-card:nth-child(2) { border-color: var(--cyan); box-shadow: 6px 6px 0 var(--cyan); }
+  .stat-card:nth-child(3) { border-color: var(--electric-yellow); box-shadow: 6px 6px 0 var(--electric-yellow); }
+  .stat-card:nth-child(4) { border-color: var(--purple); box-shadow: 6px 6px 0 var(--purple); }
+
+  .stat-num {
+    font-family: 'Bungee', cursive;
+    font-size: 2.5rem;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .stat-card:nth-child(1) .stat-num { color: var(--hot-pink); }
+  .stat-card:nth-child(2) .stat-num { color: var(--cyan); }
+  .stat-card:nth-child(3) .stat-num { color: var(--electric-yellow); }
+  .stat-card:nth-child(4) .stat-num { color: var(--purple); }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+  }
+
+  /* ====== EXPERIENCE ====== */
+  .experience { background: var(--deep-navy); }
+
+  .exp-timeline { position: relative; }
+  .exp-timeline::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--hot-pink), var(--purple), var(--cyan));
+  }
+
+  .exp-item {
+    padding-left: 64px;
+    margin-bottom: 48px;
+    position: relative;
+    animation: fadeInUp 0.6s ease both;
+  }
+
+  .exp-dot {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    position: absolute;
+    left: 13px; top: 6px;
+    border: 3px solid var(--deep-navy);
+  }
+  .exp-item:nth-child(1) .exp-dot { background: var(--hot-pink); box-shadow: 0 0 12px var(--hot-pink); }
+  .exp-item:nth-child(2) .exp-dot { background: var(--orange); box-shadow: 0 0 12px var(--orange); }
+  .exp-item:nth-child(3) .exp-dot { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  .exp-item:nth-child(4) .exp-dot { background: var(--green); box-shadow: 0 0 12px var(--green); }
+
+  .exp-company {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--electric-yellow);
+    margin-bottom: 6px;
+  }
+
+  .exp-role {
+    font-family: 'Bungee', cursive;
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+  }
+
+  .exp-period {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 14px;
+  }
+
+  .exp-desc {
+    color: rgba(255,255,255,0.65);
+    line-height: 1.8;
+    font-size: 0.95rem;
+  }
+
+  /* ====== SKILLS ====== */
+  .skills { background: #0D0D20; }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+  }
+
+  .skill-pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 16px 12px;
+    border: 2px solid;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: none;
+  }
+  .skill-pill:hover { transform: translate(-3px, -3px); }
+
+  .skill-pill:nth-child(6n+1) { border-color: var(--hot-pink); color: var(--hot-pink); box-shadow: 4px 4px 0 var(--hot-pink); }
+  .skill-pill:nth-child(6n+2) { border-color: var(--cyan); color: var(--cyan); box-shadow: 4px 4px 0 var(--cyan); }
+  .skill-pill:nth-child(6n+3) { border-color: var(--electric-yellow); color: var(--electric-yellow); box-shadow: 4px 4px 0 var(--electric-yellow); }
+  .skill-pill:nth-child(6n+4) { border-color: var(--purple); color: var(--purple); box-shadow: 4px 4px 0 var(--purple); }
+  .skill-pill:nth-child(6n+5) { border-color: var(--orange); color: var(--orange); box-shadow: 4px 4px 0 var(--orange); }
+  .skill-pill:nth-child(6n+6) { border-color: var(--green); color: var(--green); box-shadow: 4px 4px 0 var(--green); }
+
+  /* ====== EDUCATION ====== */
+  .education { background: var(--deep-navy); }
+
+  .edu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .edu-card {
+    border: 2px solid;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+  }
+  .edu-card:hover { transform: translate(-4px, -4px); }
+  .edu-card::before {
+    content: attr(data-num);
+    font-family: 'Bungee Shade', cursive;
+    font-size: 8rem;
+    position: absolute;
+    right: -20px; bottom: -30px;
+    opacity: 0.06;
+    line-height: 1;
+  }
+
+  .edu-card:nth-child(1) { border-color: var(--cyan); box-shadow: 8px 8px 0 var(--cyan); }
+  .edu-card:nth-child(1)::before { color: var(--cyan); }
+  .edu-card:nth-child(2) { border-color: var(--purple); box-shadow: 8px 8px 0 var(--purple); }
+  .edu-card:nth-child(2)::before { color: var(--purple); }
+
+  .edu-degree {
+    font-family: 'Bungee', cursive;
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+  }
+  .edu-card:nth-child(1) .edu-degree { color: var(--cyan); }
+  .edu-card:nth-child(2) .edu-degree { color: var(--purple); }
+
+  .edu-school {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 12px;
+  }
+
+  .edu-detail {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.6;
+  }
+
+  /* ====== CONTACT ====== */
+  .contact {
+    background: var(--hot-pink);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact::before {
+    content: 'HI!';
+    font-family: 'Bungee Shade', cursive;
+    font-size: 20rem;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0.06;
+    color: var(--white);
+    white-space: nowrap;
+  }
+
+  .contact .section-label { justify-content: center; color: rgba(0,0,0,0.5); }
+  .contact .section-label::after { display: none; }
+
+  .contact .section-title {
+    color: var(--deep-navy);
+    margin-bottom: 20px;
+  }
+
+  .contact-sub {
+    color: rgba(0,0,0,0.6);
+    font-size: 1.1rem;
+    margin-bottom: 48px;
+    font-weight: 600;
+  }
+
+  .contact-email {
+    display: inline-block;
+    font-family: 'Bungee', cursive;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: var(--deep-navy);
+    text-decoration: none;
+    border-bottom: 4px solid var(--deep-navy);
+    padding-bottom: 4px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .contact-email:hover { color: var(--electric-yellow); border-color: var(--electric-yellow); }
+
+  /* ====== NAV ====== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: rgba(10,10,26,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .nav-logo {
+    font-family: 'Bungee', cursive;
+    font-size: 1.2rem;
+    color: var(--electric-yellow);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--hot-pink); }
+
+  /* ====== ANIMATIONS ====== */
+  @keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ====== RESPONSIVE ====== */
+  @media (max-width: 768px) {
+    section, nav { padding-left: 24px; padding-right: 24px; }
+    .hero { padding: 100px 24px 60px; }
+    .about-grid, .edu-grid { grid-template-columns: 1fr; }
+    .hero-name { font-size: 3rem; }
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<nav>
+  <a href="#" class="nav-logo">JM</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-blob blob1"></div>
+  <div class="hero-blob blob2"></div>
+  <div class="hero-blob blob3"></div>
+
+  <div class="hero-content">
+    <div class="hero-tag">Available for new opportunities</div>
+    <h1 class="hero-name">
+      <span class="line1">Jessica</span>
+      <span class="line2">Margaret</span>
+    </h1>
+    <p class="hero-title">
+      Game Developer <span>@</span> That's No Moon
+    </p>
+    <p class="hero-desc">
+      A dedicated developer with a passion for game development and programming.
+      Building immersive digital experiences with Unity & Unreal Engine —
+      from gameplay systems to multiplayer architecture.
+    </p>
+    <div class="hero-ctas">
+      <a href="#experience" class="btn btn-primary">View My Work</a>
+      <a href="#contact" class="btn btn-secondary">Get In Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Game Developer <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Unity & Unreal Engine <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">That's No Moon <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">C# & Python & C++ <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Multiplayer Systems <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Los Angeles, CA <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Game Developer <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Unity & Unreal Engine <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">That's No Moon <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">C# & Python & C++ <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Multiplayer Systems <span class="ticker-sep">✦</span></span>
+    <span class="ticker-item">Los Angeles, CA <span class="ticker-sep">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="section-label">01 — About</div>
+  <h2 class="section-title">Who I Am</h2>
+
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>
+        I'm a game developer based in Los Angeles, California with a deep passion for building
+        interactive digital experiences. My journey started at UC Irvine studying Computer Game
+        Science, where I honed my skills in both Unity and Unreal Engine.
+      </p>
+      <p>
+        Currently at <strong>That's No Moon</strong> — one of gaming's most exciting independent studios —
+        I work on gameplay systems and help bring ambitious game worlds to life.
+        My background spans programming, system design, and leading creative development initiatives.
+      </p>
+      <p>
+        I'm also passionate about the future of games and AI, holding a certificate in
+        Generative AI from Laney College, and I'm always exploring how emerging tech
+        can push the boundaries of what games can be.
+      </p>
+    </div>
+
+    <div class="about-stats reveal">
+      <div class="stat-card">
+        <div class="stat-num">4+</div>
+        <div class="stat-label">Years at That's No Moon</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">22</div>
+        <div class="stat-label">Skills & Competencies</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2</div>
+        <div class="stat-label">Game Engines Mastered</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Passion for Games</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="section-label">02 — Experience</div>
+  <h2 class="section-title">Where I've Been</h2>
+
+  <div class="exp-timeline">
+
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-company">That's No Moon — Los Angeles, CA (Hybrid)</div>
+      <div class="exp-role">Game Developer</div>
+      <div class="exp-period">Jan 2021 – Present · 4+ Years · Full-time</div>
+      <div class="exp-desc">
+        Developing gameplay systems and features for AAA-quality game projects at one of the industry's
+        premier independent studios. Applying expertise in C#, Unity, and Unreal Engine to ship
+        polished, performant game experiences. Collaborating cross-functionally with design, art,
+        and production teams through strong leadership and facilitation skills.
+      </div>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-company">That's No Moon</div>
+      <div class="exp-role">Associate Gameplay Engineer</div>
+      <div class="exp-period">Sep 2021 – Feb 2023 · 6 Months</div>
+      <div class="exp-desc">
+        Began career at That's No Moon as an Associate Gameplay Engineer, rapidly ramping up
+        on complex game systems and shipping quality features. Built a strong foundation in
+        professional game development workflows and engine-level programming.
+      </div>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-company">Self-Employed</div>
+      <div class="exp-role">Independent Game Developer</div>
+      <div class="exp-period">Jul 2020 – Dec 2021 · 1.5 Years</div>
+      <div class="exp-desc">
+        Designed, developed, produced, and consulted on a variety of interactive experiences
+        targeting several platforms. Utilized C# and Python to build full game systems
+        independently, managing all stages from concept through delivery.
+      </div>
+    </div>
+
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-company">Rebel Monkey — Internship</div>
+      <div class="exp-role">Junior Game Developer</div>
+      <div class="exp-period">Jul 2021 – Dec 2021 · 6 Months</div>
+      <div class="exp-desc">
+        Assisted in the development of social web games, virtual worlds, and in-house
+        development tools for web platforms. Gained hands-on professional experience
+        in a live game development environment.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="skills" id="skills">
+  <div class="section-label">03 — Skills</div>
+  <h2 class="section-title">What I Know</h2>
+
+  <div class="skills-grid reveal">
+    <div class="skill-pill">C#</div>
+    <div class="skill-pill">Python</div>
+    <div class="skill-pill">C++</div>
+    <div class="skill-pill">C</div>
+    <div class="skill-pill">Unity</div>
+    <div class="skill-pill">Unreal Engine</div>
+    <div class="skill-pill">Gameplay Systems</div>
+    <div class="skill-pill">Multiplayer</div>
+    <div class="skill-pill">Godot</div>
+    <div class="skill-pill">Gen AI</div>
+    <div class="skill-pill">Game Design</div>
+    <div class="skill-pill">Leadership</div>
+    <div class="skill-pill">Facilitation</div>
+    <div class="skill-pill">Virtual Worlds</div>
+    <div class="skill-pill">Web Games</div>
+    <div class="skill-pill">Prototyping</div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section class="education" id="education">
+  <div class="section-label">04 — Education</div>
+  <h2 class="section-title">How I Got Here</h2>
+
+  <div class="edu-grid reveal">
+    <div class="edu-card" data-num="1">
+      <div class="edu-degree">B.S. Computer Game Science</div>
+      <div class="edu-school">UC Irvine · Jun 2016 – Jun 2020</div>
+      <div class="edu-detail">
+        Studied the intersection of computer science and game development at one of the top
+        game design programs in the US. GPA: 3.71. Built a rock-solid programming foundation
+        with a specialization in interactive systems and game architecture.
+      </div>
+    </div>
+
+    <div class="edu-card" data-num="2">
+      <div class="edu-degree">Applied Generative AI Certificate</div>
+      <div class="edu-school">Laney College · AI & Machine Learning</div>
+      <div class="edu-detail">
+        Completed coursework in Generative AI and machine learning applications.
+        GPA: 3.9. Exploring how AI technologies can be integrated into game development
+        pipelines and interactive experiences. Specialization in Generative AI.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="section-label">05 — Contact</div>
+  <h2 class="section-title">Let's Make<br>Something.</h2>
+  <p class="contact-sub">Open to Moderator and Software Engineer roles</p>
+  <a href="mailto:jdavidsonm91@gmail.com" class="contact-email">jdavidsonm91@gmail.com</a>
+</section>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const dot = document.getElementById('cursorDot');
+  document.addEventListener('mousemove', (e) => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    dot.style.left = e.clientX + 'px';
+    dot.style.top = e.clientY + 'px';
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 100);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Hover cursor scale
+  document.querySelectorAll('a, .btn, .skill-pill, .stat-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+      cursor.style.borderColor = '#FF2D78';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+      cursor.style.borderColor = '#FFE600';
+    });
+  });
+</script>
+</body>
+</html>
